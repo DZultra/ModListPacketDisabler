@@ -42,9 +42,9 @@ public class ModEntryWidget extends AbstractWidget implements ContainerEventHand
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics) {
         for (AbstractWidget field : fields) {
-            field.extractRenderState(graphics, mouseX, mouseY, a);
+            field.extractRenderState(graphics);
         }
     }
 
