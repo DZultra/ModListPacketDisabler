@@ -18,11 +18,18 @@ dependencies {
 }
 
 processResources {
-	def version = project.version
-	inputs.property "version", version
+	def expandProps = [
+		"version"           : project.version,
+		"loader_version"    : project.loader_version,
+		"proper_mc_version" : project.proper_mc_version,
+		"fabric_api_version": project.fabric_api_version,
+		"yacl"              : project.yacl,
+		"mod_menu"          : project.mod_menu
+	]
+	inputs.properties expandProps
 
 	filesMatching("fabric.mod.json") {
-		expand "version": version
+		expand expandProps
 	}
 }
 

@@ -43,16 +43,16 @@ The default settings for `sendModList` and `sendEmptyModList` are recommended fo
 
 ## Compatibility
 
-| Minecraft Version | Supported                 |
-|-------------------|---------------------------|
-| 26.4 Snapshot 3+  | ✅                         |
-| 26.4 Snapshot 1+  | ✅ (Deprecated)            |
-| Earlier versions  | ❌ (packet does not exist) |
+| Minecraft Version         | Supported                  |
+|---------------------------|----------------------------|
+| 26.4 Release Candidate 1+ | ✅                         |
+| 26.4 Snapshot 1+          | ✅ (Deprecated)            |
+| Earlier versions          | ❌ (packet does not exist) |
 
 ## Dependencies
 
-| YetAnotherConfigLib  | Mod Menu (Optional) |
-|----------------------|---------------------|
-| \>=3.9.9+26.4-fabric | \>=22.0.0-alpha.2   |
+| YetAnotherConfigLib   | Mod Menu (Optional) |
+|-----------------------|---------------------|
+| \>=3.9.11+26.4-fabric | \>=22.0.0-beta.1    |
 
 (Versions before 1.2.0 use Cloth Config API instead of YACL. Prior versions are neither supported nor recommended.)
