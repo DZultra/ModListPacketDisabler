@@ -1,5 +1,6 @@
 plugins {
 	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+	id 'com.modrinth.minotaur' version "2.10.0"
 }
 
 repositories {
@@ -60,4 +61,53 @@ jar {
 	from("LICENSE") {
 		rename { "${it}_$projectName"}
 	}
+}
+
+
+def releaseSummaryFile = layout.projectDirectory.file("release-summary.md")
+def releaseSummary = providers.fileContents(releaseSummaryFile).asBytes.map { new String(it, "UTF-8").trim() }
+def releaseUrl = "https://github.com/DZultra/ModListPacketDisabler/releases/tag/${project.version}"
+
+modrinth {
+	projectId = "mod-list-packet-disabler"
+	versionNumber = project.version.toString()
+	versionName = "Release ${project.version}"
+	versionType = "release"
+	environment = "client_only"
+	gameVersions = [project.minecraft_version]
+	loaders = ["fabric"]
+	uploadFile = tasks.named("jar")
+	changelog = releaseSummary.map { "Summary:\n---\n${it}\n\nDetailed Changelog:\n---\n${releaseUrl}".toString() }
+	dependencies {
+		required.version "yacl", project.yacl
+		optional.version "modmenu", project.mod_menu
+	}
+}
+
+def validateModrinthRelease = tasks.register("validateModrinthRelease") {
+	group = "publishing"
+	description = "Checks that the Modrinth token and the release summary are set"
+
+	def token = providers.environmentVariable("MODRINTH_TOKEN")
+	doLast {
+		if (token.getOrElse("").isBlank()) {
+			throw new GradleException("The MODRINTH_TOKEN environment variable is not set. Set it to a Modrinth personal access token with the CREATE_VERSION permission.")
+		}
+		if (releaseSummary.getOrElse("").isEmpty()) {
+			throw new GradleException("release-summary.md is missing or empty. Write the summary of this release as short bullet points into release-summary.md in the project root.")
+		}
+	}
+}
+
+tasks.named("compileJava") { mustRunAfter validateModrinthRelease }
+tasks.named("processResources") { mustRunAfter validateModrinthRelease }
+
+tasks.named("modrinth") {
+	dependsOn validateModrinthRelease, "build"
+}
+
+tasks.register("publishModrinth") {
+	group = "publishing"
+	description = "Builds the mod and uploads it to Modrinth"
+	dependsOn "modrinth"
 }
