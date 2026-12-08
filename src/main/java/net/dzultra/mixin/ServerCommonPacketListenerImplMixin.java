@@ -1,6 +1,5 @@
 package net.dzultra.mixin;
 
-import net.dzultra.config.ModConfig;
 import net.dzultra.ModListPacketDisabler;
 import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
 import net.minecraft.network.protocol.common.custom.ModListPayload;
