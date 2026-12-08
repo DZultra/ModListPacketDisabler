@@ -44,7 +44,7 @@ The default settings for `sendModList` and `sendEmptyModList` are recommended fo
 
 | Minecraft Version         | Supported                  |
 |---------------------------|----------------------------|
-| 26.4 Release Candidate 1+ | ✅                         |
+| 26.4+                     | ✅                         |
 | 26.4 Snapshot 1+          | ✅ (Deprecated)            |
 | Earlier versions          | ❌ (packet does not exist) |
 
