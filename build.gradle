@@ -111,3 +111,135 @@ tasks.register("publishModrinth") {
 	description = "Builds the mod and uploads it to Modrinth"
 	dependsOn "modrinth"
 }
+
+abstract class GithubTask extends DefaultTask {
+	@Internal
+	abstract Property<String> getReleaseVersion()
+
+	@Internal
+	abstract Property<String> getRepository()
+
+	@Internal
+	abstract DirectoryProperty getProjectDirectory()
+
+	@Internal
+	ProviderFactory providerFactory
+
+	protected String run(String... command) {
+		def output = providerFactory.exec {
+			it.workingDir = projectDirectory.get().asFile
+			it.commandLine = command.toList()
+			it.ignoreExitValue = true
+		}
+		if (output.result.get().exitValue != 0) {
+			throw new GradleException("'${command.take(3).join(" ")}' failed: ${output.standardError.asText.get().trim()}")
+		}
+		return new String(output.standardOutput.asBytes.get(), "UTF-8").trim()
+	}
+}
+
+@UntrackedTask(because = "Depends on the git history and the releases on GitHub")
+abstract class GenerateGithubReleaseNotes extends GithubTask {
+	@Internal
+	abstract Property<String> getSummary()
+
+	@OutputFile
+	abstract RegularFileProperty getNotesFile()
+
+	@TaskAction
+	void generate() {
+		def summaryText = summary.getOrElse("")
+		if (summaryText.isEmpty()) {
+			throw new GradleException("release-summary.md is missing or empty. Write the summary of this release as short bullet points into release-summary.md in the project root.")
+		}
+
+		// Tags of releases are created on GitHub, so they may not exist locally yet
+		run("git", "fetch", "--quiet", "--tags", "origin")
+		def lastRelease = run("gh", "release", "view", "--repo", repository.get(), "--json", "tagName", "--jq", ".tagName")
+
+		// Every line of every commit since the last release, newest commit first
+		def changes = run("git", "log", "--no-merges", "--format=%B", "refs/tags/${lastRelease}..HEAD".toString())
+			.readLines()
+			.collect { it.trim() }
+			.findAll { !it.isEmpty() && !it.toLowerCase().startsWith("co-authored-by:") }
+			.collect { "* " + it.replaceFirst(/^[*-]\s+/, "") }
+		if (changes.isEmpty()) {
+			throw new GradleException("There are no commits since the last release (${lastRelease}).")
+		}
+
+		def notes = "Summary:\n---\n${summaryText}\n\nDetailed Changelog:\n---\n${changes.join("\n")}\n"
+		notesFile.get().asFile.setText(notes.toString(), "UTF-8")
+		logger.lifecycle("Release notes for ${releaseVersion.get()} (changes since ${lastRelease}):\n\n${notes}")
+	}
+}
+
+@UntrackedTask(because = "Depends on the state of the git repository")
+abstract class ValidateGithubRelease extends GithubTask {
+	@TaskAction
+	void validate() {
+		def version = releaseVersion.get()
+		if (!run("git", "tag", "--list", version).isEmpty()) {
+			throw new GradleException("The tag ${version} already exists. Bump the version in gradle.properties.")
+		}
+		if (!run("git", "status", "--porcelain").isEmpty()) {
+			throw new GradleException("There are uncommitted changes. Commit and push them first, so the released jar matches the tagged commit.")
+		}
+		if (run("git", "branch", "--remotes", "--contains", "HEAD").isEmpty()) {
+			throw new GradleException("The current commit is not on GitHub yet. Push it first.")
+		}
+	}
+}
+
+@UntrackedTask(because = "Creates a release on GitHub")
+abstract class PublishGithubRelease extends GithubTask {
+	@InputFile
+	abstract RegularFileProperty getNotesFile()
+
+	@InputFiles
+	abstract ConfigurableFileCollection getAssets()
+
+	@TaskAction
+	void publish() {
+		def version = releaseVersion.get()
+		def command = ["gh", "release", "create", version,
+			"--repo", repository.get(),
+			"--target", run("git", "rev-parse", "HEAD"),
+			"--title", "Release " + version,
+			"--notes-file", notesFile.get().asFile.path]
+		command.addAll(assets.files.collect { it.path })
+		logger.lifecycle("Published " + run(command as String[]))
+	}
+}
+
+tasks.withType(GithubTask).configureEach {
+	group = "publishing"
+	releaseVersion = project.version.toString()
+	repository = "DZultra/ModListPacketDisabler"
+	projectDirectory = layout.projectDirectory
+	providerFactory = providers
+}
+
+def generateGithubReleaseNotes = tasks.register("generateGithubReleaseNotes", GenerateGithubReleaseNotes) {
+	description = "Previews the GitHub release notes without publishing anything"
+	summary = releaseSummary
+	notesFile = layout.buildDirectory.file("github-release-notes.md")
+}
+
+def validateGithubRelease = tasks.register("validateGithubRelease", ValidateGithubRelease) {
+	description = "Checks that the version is new and that everything is committed and pushed"
+	// Generating the notes fetches the tags and remote branches checked here
+	dependsOn generateGithubReleaseNotes
+}
+
+tasks.named("compileJava") { mustRunAfter validateGithubRelease }
+tasks.named("processResources") { mustRunAfter validateGithubRelease }
+
+def publishGithub = tasks.register("publishGithub", PublishGithubRelease) {
+	description = "Builds the mod and creates a GitHub release with the jars"
+	dependsOn validateGithubRelease, "build"
+	notesFile = generateGithubReleaseNotes.flatMap { it.notesFile }
+	assets.from(tasks.named("jar"), tasks.named("sourcesJar"))
+}
+
+// The Modrinth changelog links to the GitHub release, so create that one first
+tasks.named("modrinth") { mustRunAfter publishGithub }
