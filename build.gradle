@@ -34,19 +34,8 @@ processResources {
 	}
 }
 
-tasks.withType(JavaCompile).configureEach {
-	it.options.release = 25
-}
-
 java {
 	withSourcesJar()
-}
-
-// Configure the sourcesJar task to include the Minecraft version in the filename
-tasks.withType(Jar).configureEach {
-	if (name == "sourcesJar") {
-		archiveFileName = "${project.name}-${project.version}+${project.minecraft_version}-sources.jar"
-	}
 }
 
 jar {
@@ -61,6 +50,15 @@ jar {
 	}
 }
 
+tasks.withType(Jar).configureEach {
+	if (name == "sourcesJar") {
+		archiveFileName = "${project.name}-${project.version}+${project.minecraft_version}-sources.jar"
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+}
 
 def releaseSummaryFile = layout.projectDirectory.file("release-summary.md")
 def releaseSummary = providers.fileContents(releaseSummaryFile).asBytes.map { new String(it, "UTF-8").trim() }
