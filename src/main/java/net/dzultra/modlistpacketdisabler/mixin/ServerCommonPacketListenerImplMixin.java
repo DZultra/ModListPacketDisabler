@@ -1,6 +1,6 @@
-package net.dzultra.mixin;
+package net.dzultra.modlistpacketdisabler.mixin;
 
-import net.dzultra.ModListPacketDisabler;
+import net.dzultra.modlistpacketdisabler.ModListPacketDisabler;
 import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
 import net.minecraft.network.protocol.common.custom.ModListPayload;
 import net.minecraft.server.network.ServerCommonPacketListenerImpl;

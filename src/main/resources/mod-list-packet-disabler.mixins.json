@@ -1,6 +1,6 @@
 {
   "required": true,
-  "package": "net.dzultra.mixin",
+  "package": "net.dzultra.modlistpacketdisabler.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
     "ServerCommonPacketListenerImplMixin"

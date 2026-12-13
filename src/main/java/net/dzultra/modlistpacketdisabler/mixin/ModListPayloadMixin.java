@@ -1,8 +1,8 @@
-package net.dzultra.mixin;
+package net.dzultra.modlistpacketdisabler.mixin;
 
-import net.dzultra.ModListPacketDisabler;
-import net.dzultra.config.ModConfig;
-import net.dzultra.config.ModEntry;
+import net.dzultra.modlistpacketdisabler.ModListPacketDisabler;
+import net.dzultra.modlistpacketdisabler.config.ModConfig;
+import net.dzultra.modlistpacketdisabler.config.ModEntry;
 import net.minecraft.network.protocol.common.custom.ModListPayload;
 import net.minecraft.network.protocol.common.custom.PropertyMap;
 import net.minecraft.resources.Identifier;

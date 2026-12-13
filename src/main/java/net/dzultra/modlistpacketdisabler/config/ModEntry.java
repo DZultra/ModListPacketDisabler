@@ -1,4 +1,4 @@
-package net.dzultra.config;
+package net.dzultra.modlistpacketdisabler.config;
 
 import org.jspecify.annotations.NonNull;
 

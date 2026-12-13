@@ -1,7 +1,7 @@
-package net.dzultra.mixin;
+package net.dzultra.modlistpacketdisabler.mixin;
 
-import net.dzultra.ModListPacketDisabler;
-import net.dzultra.config.ModConfig;
+import net.dzultra.modlistpacketdisabler.ModListPacketDisabler;
+import net.dzultra.modlistpacketdisabler.config.ModConfig;
 import net.minecraft.client.multiplayer.ClientHandshakePacketListenerImpl;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.Packet;

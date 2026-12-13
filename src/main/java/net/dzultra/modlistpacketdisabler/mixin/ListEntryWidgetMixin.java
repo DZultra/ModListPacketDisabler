@@ -1,4 +1,4 @@
-package net.dzultra.mixin;
+package net.dzultra.modlistpacketdisabler.mixin;
 
 import dev.isxander.yacl3.gui.controllers.ListEntryWidget;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;

@@ -1,6 +1,6 @@
-package net.dzultra.keybinds;
+package net.dzultra.modlistpacketdisabler.keybinds;
 
-import net.dzultra.config.ConfigScreenFactory;
+import net.dzultra.modlistpacketdisabler.config.ConfigScreenFactory;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;

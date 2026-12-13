@@ -1,4 +1,4 @@
-package net.dzultra;
+package net.dzultra.modlistpacketdisabler;
 
 import net.fabricmc.api.ModInitializer;
 

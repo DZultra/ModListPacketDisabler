@@ -17,13 +17,13 @@
 	"environment": "*",
 	"entrypoints": {
 		"main": [
-			"net.dzultra.ModListPacketDisabler"
+			"net.dzultra.modlistpacketdisabler.ModListPacketDisabler"
 		],
 		"client": [
-			"net.dzultra.ModListPacketDisablerClient"
+			"net.dzultra.modlistpacketdisabler.ModListPacketDisablerClient"
 		],
 		"modmenu": [
-			"net.dzultra.ModMenuIntegration"
+			"net.dzultra.modlistpacketdisabler.ModMenuIntegration"
 		]
 	},
 	"mixins": [

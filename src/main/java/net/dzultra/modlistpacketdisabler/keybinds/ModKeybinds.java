@@ -1,4 +1,4 @@
-package net.dzultra.keybinds;
+package net.dzultra.modlistpacketdisabler.keybinds;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;

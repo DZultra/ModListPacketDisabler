@@ -1,4 +1,4 @@
-package net.dzultra.config;
+package net.dzultra.modlistpacketdisabler.config;
 
 import dev.isxander.yacl3.api.Controller;
 import dev.isxander.yacl3.api.Option;
