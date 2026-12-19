@@ -52,6 +52,6 @@ The default settings for `sendModList` and `sendEmptyModList` are recommended fo
 
 | Fabric API        | YetAnotherConfigLib   | Mod Menu (Optional) |
 |-------------------|-----------------------|---------------------|
-| \>=0.170.0+26.4.1 | \>=3.9.12+26.4-fabric | \>=22.0.0-rc.2      |
+| \>=0.170.0+26.4.1 | \>=3.9.12+26.4-fabric | \>=22.0.0-rc.3      |
 
 (Versions before 1.2.0 use Cloth Config API instead of YACL. Prior versions are neither supported nor recommended.)
